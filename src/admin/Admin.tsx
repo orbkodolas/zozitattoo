@@ -16,7 +16,7 @@ import type { Category, Placement, SiteImage } from '../data/images';
 import { useImages } from '../store/ImagesContext';
 import { SkeletonBlock, SkeletonImage } from '../components/Skeleton';
 
-// Egyszerű képkezelő, parasztnyelven.
+// Zozi Tattoo Admin, egyszerű felület parasztnyelven.
 // Nincs natív legördülő, alert vagy confirm: minden választás nagy gombokkal
 // történik ezen a felületen. Csak a telefon galériája natív fájlválasztó.
 // A képek a backend API-n keresztül a Neon adatbázisban és tárhelyen vannak.
@@ -128,7 +128,7 @@ export default function Admin() {
     changePassword,
     logout,
   } = useImages();
-  const [unlocked, setUnlocked] = useState(false);
+  const [step, setStep] = useState<'login' | 'setup' | 'manager'>('login');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -215,21 +215,40 @@ export default function Admin() {
     }
   };
 
-  if (!unlocked) {
+  if (step === 'login') {
     return (
       <main className="flex min-h-[100svh] items-center justify-center px-4 py-10">
         <form
           className="w-full max-w-sm border border-white/10 bg-coal p-7 photo-shadow"
           onSubmit={async (e) => {
             e.preventDefault();
-            if (await login(password)) setUnlocked(true);
-            else setError('Hibás jelszó, próbáld újra.');
+            setError('');
+            setBusy(true);
+            try {
+              const result = await login(password);
+              if (!result.ok) {
+                setError(result.error || 'Hibás jelszó, próbáld újra.');
+                return;
+              }
+              setPwNew('');
+              setPwNew2('');
+              setPwError('');
+              setStep(result.mustSetPassword ? 'setup' : 'manager');
+            } finally {
+              setBusy(false);
+            }
           }}
         >
           <img src={`${import.meta.env.BASE_URL}logo-zozi.svg`} alt="Zozi Tattoo Z logó" className="mb-5 h-16 w-16" />
-          <h1 className="font-display text-4xl tracking-wide text-white">KÉPKEZELÉS</h1>
-          <p className="mt-2 text-base leading-relaxed text-neutral-400">
-            Itt tudod cserélni az oldal képeit. Írd be a jelszót, és már kezelheted is őket.
+          <p className="text-sm font-bold uppercase tracking-[0.22em] text-neutral-500">
+            Zozi Tattoo Admin
+          </p>
+          <h1 className="mt-2 font-display text-4xl leading-none tracking-wide text-white">
+            BELÉPÉS
+          </h1>
+          <p className="mt-3 text-base leading-relaxed text-neutral-400">
+            Írd be a jelszót. Első belépéskor a saját jelszavad beállítása lesz az első lépés,
+            utána nyílik a képkezelő felület.
           </p>
           <label className="mt-6 block text-sm font-bold uppercase tracking-[0.18em] text-neutral-500">
             Jelszó
@@ -241,22 +260,115 @@ export default function Admin() {
               autoComplete="current-password"
             />
           </label>
-          {error && <p className="mt-3 text-base text-neutral-200">{error}</p>}
+          {error && <p className="mt-3 text-base font-semibold text-neutral-100">{error}</p>}
           <button
             type="submit"
-            className="mt-6 h-14 w-full bg-white text-lg font-bold text-black transition hover:bg-neutral-200 cta-shadow"
+            disabled={busy}
+            className="mt-6 h-14 w-full bg-white text-lg font-bold text-black transition hover:bg-neutral-200 disabled:opacity-50 cta-shadow"
           >
-            Belépés
+            {busy ? 'Ellenőrzöm…' : 'Belépés'}
           </button>
-          <p className="mt-4 text-center text-sm text-neutral-500">
-            Bemutató jelszó: <strong className="text-neutral-300">zozi</strong>
-          </p>
           <a
-            href="#/"
+            href={import.meta.env.BASE_URL}
             className="mt-5 flex items-center justify-center gap-2 text-base text-neutral-500 transition hover:text-white"
           >
             <ArrowLeft size={17} /> Vissza az oldalra
           </a>
+        </form>
+      </main>
+    );
+  }
+
+  if (step === 'setup') {
+    return (
+      <main className="flex min-h-[100svh] items-center justify-center px-4 py-10">
+        <form
+          className="w-full max-w-sm border border-white/10 bg-coal p-7 photo-shadow"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setPwError('');
+            if (pwNew.length < 6) {
+              setPwError('Az új jelszó legyen legalább 6 karakter.');
+              return;
+            }
+            if (pwNew === password) {
+              setPwError('Az új jelszó legyen más, mint az alap jelszó.');
+              return;
+            }
+            if (pwNew !== pwNew2) {
+              setPwError('A két új jelszó nem egyforma, írd be újra.');
+              return;
+            }
+            setBusy(true);
+            try {
+              const result = await changePassword(password, pwNew);
+              if (!result.ok) {
+                setPwError(result.error || 'Nem sikerült, próbáld újra.');
+                return;
+              }
+              setPassword('');
+              setPwNew('');
+              setPwNew2('');
+              setStep('manager');
+              flash('Saját jelszó beállítva. Most már kezelheted a képeket.');
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          <img src={`${import.meta.env.BASE_URL}logo-zozi.svg`} alt="Zozi Tattoo Z logó" className="mb-5 h-16 w-16" />
+          <p className="text-sm font-bold uppercase tracking-[0.22em] text-neutral-500">
+            Zozi Tattoo Admin
+          </p>
+          <h1 className="mt-2 font-display text-4xl leading-none tracking-wide text-white">
+            ÁLLÍTSD BE A JELSZAVAD
+          </h1>
+          <p className="mt-3 text-base leading-relaxed text-neutral-400">
+            Ez az első lépés. Adj meg egy saját jelszót, amit csak te tudsz. Utána azonnal nyílik
+            a képkezelő felület.
+          </p>
+          <label className="mt-6 block text-sm font-bold uppercase tracking-[0.18em] text-neutral-500">
+            Új jelszó, legalább 6 karakter
+            <input
+              type="password"
+              value={pwNew}
+              onChange={(e) => setPwNew(e.target.value)}
+              autoComplete="new-password"
+              className="mt-2 h-14 w-full border border-white/25 bg-black px-4 text-lg normal-case tracking-normal text-white outline-none focus:border-white"
+            />
+          </label>
+          <label className="mt-4 block text-sm font-bold uppercase tracking-[0.18em] text-neutral-500">
+            Új jelszó újra
+            <input
+              type="password"
+              value={pwNew2}
+              onChange={(e) => setPwNew2(e.target.value)}
+              autoComplete="new-password"
+              className="mt-2 h-14 w-full border border-white/25 bg-black px-4 text-lg normal-case tracking-normal text-white outline-none focus:border-white"
+            />
+          </label>
+          {pwError && <p className="mt-3 text-base font-semibold text-neutral-100">{pwError}</p>}
+          <button
+            type="submit"
+            disabled={busy}
+            className="mt-6 h-14 w-full bg-white text-lg font-bold text-black transition hover:bg-neutral-200 disabled:opacity-50 cta-shadow"
+          >
+            {busy ? 'Mentem…' : 'Jelszó beállítása és belépés'}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              logout();
+              setPassword('');
+              setPwNew('');
+              setPwNew2('');
+              setPwError('');
+              setStep('login');
+            }}
+            className="mt-3 h-12 w-full border border-white/25 text-base font-semibold text-white transition hover:bg-white hover:text-black"
+          >
+            Kilépés
+          </button>
         </form>
       </main>
     );
@@ -268,12 +380,17 @@ export default function Admin() {
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <img src={`${import.meta.env.BASE_URL}logo-zozi.svg`} alt="Zozi Tattoo Z logó" className="h-12 w-12 shrink-0" />
-            <h1 className="font-display text-4xl leading-none tracking-wide text-white">
-              KÉPKEZELÉS
-            </h1>
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-neutral-500">
+                Zozi Tattoo Admin
+              </p>
+              <h1 className="mt-1 whitespace-nowrap font-display text-3xl leading-none tracking-wide text-white sm:text-4xl">
+                KÉPEK KEZELÉSE
+              </h1>
+            </div>
           </div>
         <a
-          href="#/"
+          href={import.meta.env.BASE_URL}
           className="flex h-12 shrink-0 items-center gap-2 border border-white/25 px-4 text-base font-semibold text-white transition hover:bg-white hover:text-black"
         >
           <ArrowLeft size={17} /> Oldal
@@ -595,10 +712,10 @@ export default function Admin() {
 
 
       <section className="mt-10 border border-white/15 bg-coal p-5">
-        <h2 className="font-display text-3xl tracking-wide text-white">JELSZÓ ÉS KILÉPÉS</h2>
+        <h2 className="font-display text-3xl tracking-wide text-white">JELSZÓ MÓDOSÍTÁSA</h2>
         <p className="mt-2 text-base leading-relaxed text-neutral-400">
-          Itt tudod a saját jelszavadra cserélni a belépő jelszót. Utána csak az új jelszóval
-          lehet belépni.
+          Itt bármikor módosíthatod a jelszavad. Add meg a jelenlegi jelszót és az újat, utána
+          csak az új jelszóval lehet belépni.
         </p>
         {!pwOpen ? (
           <button
@@ -647,6 +764,7 @@ export default function Admin() {
               onClick={async () => {
                 setPwError('');
                 if (pwNew.length < 6) return setPwError('Az új jelszó legyen legalább 6 karakter.');
+                if (pwNew === pwCurrent) return setPwError('Az új jelszó legyen más, mint a jelenlegi.');
                 if (pwNew !== pwNew2) return setPwError('A két új jelszó nem egyforma, írd be újra.');
                 setBusy(true);
                 try {
@@ -681,7 +799,7 @@ export default function Admin() {
           type="button"
           onClick={() => {
             logout();
-            setUnlocked(false);
+            setStep('login');
             setPassword('');
           }}
           className="mt-4 flex h-14 w-full items-center justify-center border border-white/25 text-lg font-bold text-white transition hover:bg-white hover:text-black"

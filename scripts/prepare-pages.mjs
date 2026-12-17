@@ -21,9 +21,9 @@ await copyFile(path.join(dist, 'icon-512.png'), path.join(target, 'icon-512.png'
 await copyFile(path.join(dist, 'logo-zozi.svg'), path.join(target, 'logo-zozi.svg'));
 
 const manifest = {
-  name: 'Zozi Tattoo Képkezelés',
-  short_name: 'Zozi Képek',
-  description: 'Zozi Tattoo weboldal képkezelő',
+  name: 'Zozi Tattoo Admin',
+  short_name: 'Zozi Tattoo Admin',
+  description: 'Zozi Tattoo Admin, a weboldal képeinek kezeléséhez',
   lang: 'hu',
   start_url: '.',
   scope: '.',
@@ -39,9 +39,9 @@ const manifest = {
 };
 await writeFile(path.join(target, 'manifest.json'), JSON.stringify(manifest, null, 2));
 
-const sw = `// Zozi Képkezelés PWA service worker: az admin felület gyorsítótárazása.
+const sw = `// Zozi Tattoo Admin PWA service worker: az admin felület gyorsítótárazása.
 // API hívások sosem kerülnek gyorsítótárba.
-const CACHE = 'zozi-admin-v1';
+const CACHE = 'zozi-admin-v2';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './manifest.json', './icon-192.png'])).then(() => self.skipWaiting()));
 });

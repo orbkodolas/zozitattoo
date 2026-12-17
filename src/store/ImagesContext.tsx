@@ -26,8 +26,10 @@ interface ImagesStore {
   apiOnline: boolean;
   /** Igaz az első API betöltés alatt, skeleton állapotokhoz. */
   imagesLoading: boolean;
-  /** Admin belépés az API-n keresztül; tartalékként a bemutató jelszó. */
-  login: (password: string) => Promise<boolean>;
+  /** Admin belépés. Első belépéskor kötelező a saját jelszó beállítása. */
+  login: (
+    password: string,
+  ) => Promise<{ ok: boolean; mustSetPassword: boolean; error?: string }>;
   /** Jelszó módosítása, tokenes hitelesítéssel. */
   changePassword: (
     currentPassword: string,
@@ -48,6 +50,8 @@ interface ImagesStore {
 
 const ImagesContext = createContext<ImagesStore | null>(null);
 const TOKEN_KEY = 'zozi-admin-token';
+const LOCAL_PASSWORD_KEY = 'zozi-admin-local-password';
+const LOCAL_PASSWORD_SET_KEY = 'zozi-admin-local-password-set';
 /** Élesben a Neon Functions API címe, helyi fejlesztésben üres (Vite proxy). */
 const API_BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/$/, '');
 
@@ -117,24 +121,68 @@ export function ImagesProvider({ children }: { children: ReactNode }) {
     return saveImages(sorted);
   }, []);
 
-  const login = useCallback(async (password: string): Promise<boolean> => {
-    try {
-      const data = await api('/api/admin/login', {
-        method: 'POST',
-        body: JSON.stringify({ password }),
-      });
-      tokenRef.current = data.token;
-      sessionStorage.setItem(TOKEN_KEY, data.token);
-      setApiOnline(true);
-      return true;
-    } catch {
-      // Tartalék csak helyi fejlesztésben, élesben nincs kerülőút.
-      return !API_BASE && password === 'zozi';
-    }
-  }, []);
+  const login = useCallback(
+    async (password: string): Promise<{ ok: boolean; mustSetPassword: boolean; error?: string }> => {
+      try {
+        const res = await fetch(`${API_BASE}/api/admin/login`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ password }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.token) {
+          return {
+            ok: false,
+            mustSetPassword: false,
+            error: data.error || 'Hibás jelszó, próbáld újra.',
+          };
+        }
+        tokenRef.current = data.token;
+        sessionStorage.setItem(TOKEN_KEY, data.token);
+        setApiOnline(true);
+        return { ok: true, mustSetPassword: Boolean(data.mustSetPassword) };
+      } catch {
+        // Tartalék csak helyi fejlesztésben, élesben nincs kerülőút.
+        if (!API_BASE) {
+          const passwordSet = localStorage.getItem(LOCAL_PASSWORD_SET_KEY) === 'true';
+          const expected = passwordSet
+            ? localStorage.getItem(LOCAL_PASSWORD_KEY) || ''
+            : 'zozi';
+          if (password === expected) {
+            return { ok: true, mustSetPassword: !passwordSet };
+          }
+          return { ok: false, mustSetPassword: false, error: 'Hibás jelszó, próbáld újra.' };
+        }
+        return {
+          ok: false,
+          mustSetPassword: false,
+          error: 'A szerver nem elérhető, próbáld újra.',
+        };
+      }
+    },
+    [],
+  );
 
   const changePassword = useCallback(
     async (currentPassword: string, newPassword: string) => {
+      if (!tokenRef.current && !API_BASE) {
+        const passwordSet = localStorage.getItem(LOCAL_PASSWORD_SET_KEY) === 'true';
+        const expected = passwordSet
+          ? localStorage.getItem(LOCAL_PASSWORD_KEY) || ''
+          : 'zozi';
+        if (currentPassword !== expected) {
+          return { ok: false, error: 'A jelenlegi jelszó hibás.' };
+        }
+        if (newPassword.length < 6) {
+          return { ok: false, error: 'Az új jelszó legyen legalább 6 karakter.' };
+        }
+        if (newPassword === currentPassword) {
+          return { ok: false, error: 'Az új jelszó legyen más, mint a jelenlegi.' };
+        }
+        localStorage.setItem(LOCAL_PASSWORD_KEY, newPassword);
+        localStorage.setItem(LOCAL_PASSWORD_SET_KEY, 'true');
+        return { ok: true };
+      }
       if (!tokenRef.current) return { ok: false, error: 'Előbb lépj be újra.' };
       try {
         const res = await fetch(`${API_BASE}/api/admin/change-password`, {

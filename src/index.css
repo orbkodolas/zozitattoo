@@ -130,7 +130,8 @@ html.lenis body {
   display: block;
   font-family: Georgia, "Times New Roman", serif;
   font-size: 96px;
-  line-height: 0.5;
+  line-height: 0.62;
+  padding-top: 14px;
   color: #ffffff;
   text-shadow: 0 8px 28px rgba(255, 255, 255, 0.28);
   user-select: none;

@@ -55,7 +55,7 @@ export default function Reviews() {
             <figure
               key={i}
               data-reveal
-              className="border-t border-white/20 py-8 first:pt-2 last:border-b"
+              className="border-t border-white/20 py-8 last:border-b"
             >
               <div className="flex items-start justify-between gap-6">
                 <span aria-hidden="true" className="quote-mark">

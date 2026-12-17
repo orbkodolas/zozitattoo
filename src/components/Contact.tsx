@@ -109,7 +109,7 @@ export default function Contact() {
             href={site.emailHref}
             className="cta-shadow-dark flex flex-1 items-center justify-center gap-2.5 border border-white/45 bg-black/45 px-4 py-4 text-base font-bold tracking-wide whitespace-nowrap text-white uppercase backdrop-blur transition hover:bg-white hover:text-black sm:flex-none sm:px-6"
           >
-            <Mail size={19} /> Email írok
+            <Mail size={19} /> Email
           </a>
         </div>
 

@@ -15,6 +15,7 @@ export function SkeletonImage({
   alt,
   wrapperClassName = '',
   imgClassName = '',
+  imgStyle,
   loading = 'lazy',
   fetchPriority,
   draggable,
@@ -24,6 +25,7 @@ export function SkeletonImage({
   alt: string;
   wrapperClassName?: string;
   imgClassName?: string;
+  imgStyle?: CSSProperties;
   loading?: 'eager' | 'lazy';
   fetchPriority?: 'high' | 'low' | 'auto';
   draggable?: boolean;
@@ -50,6 +52,7 @@ export function SkeletonImage({
         loading={loading}
         fetchPriority={fetchPriority}
         draggable={draggable}
+        style={imgStyle}
         onLoad={() => setLoaded(true)}
         onError={() => setLoaded(true)}
         className={`${imgClassName} transition-opacity duration-700 ${

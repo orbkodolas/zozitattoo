@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { site } from '../data/site';
+import { focusFor } from '../data/images';
 import { useImages } from '../store/ImagesContext';
 import SectionHeading from './SectionHeading';
 import { SkeletonBlock, SkeletonImage } from './Skeleton';
@@ -47,6 +48,7 @@ export default function About() {
                 alt={aboutImage.alt}
                 wrapperClassName="photo-shadow"
                 imgClassName="aspect-[25/26] w-full object-cover"
+                imgStyle={{ objectPosition: focusFor(aboutImage) }}
               />
             )}
             <figcaption className="mt-2 flex items-baseline justify-between gap-3 text-[10px] font-semibold tracking-[0.16em] whitespace-nowrap text-neutral-500 uppercase">

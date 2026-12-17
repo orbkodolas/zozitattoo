@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, Mail, Navigation, Phone } from 'lucide-react';
+import { focusFor } from '../data/images';
 import { site } from '../data/site';
 import { useImages } from '../store/ImagesContext';
 import SectionHeading from './SectionHeading';
@@ -74,6 +75,7 @@ export default function Contact() {
                 loading="lazy"
                 onLoad={() => setBackgroundLoaded(true)}
                 onError={() => setBackgroundLoaded(true)}
+                style={{ objectPosition: focusFor(backgroundImage) }}
                 className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${backgroundLoaded ? 'opacity-20' : 'opacity-0'}`}
               />
             </>

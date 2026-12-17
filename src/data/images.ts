@@ -28,6 +28,40 @@ export const categoryLabels: Record<Category, string> = {
   szines: 'Színes',
 };
 
+/**
+ * Képenkénti fókuszpont (object-position): a tetoválás közepe legyen
+ * fókuszban minden keretben, mobilon és asztalin is, ne a váll, nyak
+ * vagy a háttér. Új, ismeretlen képnél a közép az alap.
+ */
+export const imageFocus: Record<string, string> = {
+  'work-elvis': '50% 52%',
+  'work-monroe': '45% 42%',
+  'work-atlas': '50% 48%',
+  'work-samurai': '55% 45%',
+  'work-child-portrait': '52% 42%',
+  'work-egypt': '50% 45%',
+  'work-ikarus-back': '50% 48%',
+  'work-skull': '55% 45%',
+  'work-kiss': '50% 45%',
+  'work-justice': '52% 48%',
+  'work-dark-side': '50% 48%',
+  'work-martin-gore': '48% 42%',
+  'work-pirate': '50% 45%',
+  'work-depeche': '50% 48%',
+  'work-rio': '55% 48%',
+  'work-skull-life': '48% 52%',
+  'work-captain-portrait': '42% 55%',
+  'work-venice-mask': '52% 48%',
+  'work-veiled-angel': '52% 50%',
+  'work-boy-portrait': '55% 55%',
+  'about-zozi': '50% 38%',
+  'bg-atlas': '50% 45%',
+};
+
+export function focusFor(img: Pick<SiteImage, 'id'>): string {
+  return imageFocus[img.id] ?? '50% 50%';
+}
+
 // Az ügyfél valódi munkái az Instagramjáról (@zozitattoo_budapest)
 // és az InkFinder profiljáról, mobilra optimalizált WebP formátumban.
 export const defaultImages: SiteImage[] = [

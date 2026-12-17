@@ -9,7 +9,7 @@ import {
 } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { Category, SiteImage } from '../data/images';
+import { focusFor, type Category, type SiteImage } from '../data/images';
 import { useImages } from '../store/ImagesContext';
 import { lockScroll } from '../lib/scroll';
 import SectionHeading from './SectionHeading';
@@ -76,7 +76,8 @@ function GalleryItem({
         src={img.src}
         alt={img.alt}
         wrapperClassName="photo-shadow bg-black"
-        imgClassName={`${aspect} w-full object-cover object-[50%_22%] transition duration-700 group-hover:scale-[1.04]`}
+        imgClassName={`${aspect} w-full object-cover transition duration-700 group-hover:scale-[1.04]`}
+        imgStyle={{ objectPosition: focusFor(img) }}
       />
       <Caption img={img} index={index} />
     </button>
@@ -162,7 +163,7 @@ function GalleryFlow({
 function GallerySkeleton() {
   return (
     <div aria-hidden="true" aria-busy="true">
-      <SkeletonBlock className="aspect-[4/5] w-full sm:aspect-[16/10]" />
+      <SkeletonBlock className="aspect-[4/5] w-full sm:aspect-[8/7] md:w-[68%]" />
       <SkeletonBlock className="mt-3 h-3 w-36" />
       <SkeletonBlock className="mt-2 h-3 w-24" />
       <div className="mt-10 flex items-start gap-3 sm:gap-5">
@@ -555,14 +556,15 @@ export default function Gallery() {
                 type="button"
                 data-reveal
                 onClick={() => setLightbox(0)}
-                className="group block w-full text-left focus:outline-none focus:ring-2 focus:ring-white"
+                className="group block w-full text-left focus:outline-none focus:ring-2 focus:ring-white md:w-[68%]"
                 aria-label={t('gallery.enlarge', { alt: feature.alt })}
               >
                 <SkeletonImage
                   src={feature.src}
                   alt={feature.alt}
                   wrapperClassName="photo-shadow bg-black"
-                  imgClassName="aspect-[4/5] w-full object-cover object-[50%_32%] transition duration-700 group-hover:scale-[1.03] sm:aspect-[16/10]"
+                  imgClassName="aspect-[4/5] w-full object-cover transition duration-700 group-hover:scale-[1.03] sm:aspect-[8/7]"
+                  imgStyle={{ objectPosition: focusFor(feature) }}
                 />
                 <Caption img={feature} index={0} />
               </button>

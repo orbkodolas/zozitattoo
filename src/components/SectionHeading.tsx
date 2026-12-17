@@ -21,7 +21,7 @@ export default function SectionHeading({
           {index}
         </p>
       </div>
-      <h2 className="mt-1.5 font-display text-[clamp(58px,17vw,132px)] leading-[0.88] tracking-[0.015em] text-white">
+      <h2 className="mt-6 font-display text-[clamp(58px,17vw,132px)] leading-[0.98] tracking-[0.015em] text-white md:mt-8">
         {title}
       </h2>
     </div>

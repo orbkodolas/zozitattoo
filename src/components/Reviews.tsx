@@ -65,7 +65,7 @@ export default function Reviews() {
                   {String(i + 1).padStart(2, '0')}
                 </span>
               </div>
-              <blockquote className="mt-2 max-w-xl text-[21px] leading-snug font-medium text-white md:text-2xl">
+              <blockquote className="-mt-5 max-w-xl text-[21px] leading-snug font-medium text-white md:text-2xl">
                 {review.text}
               </blockquote>
               <figcaption className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">

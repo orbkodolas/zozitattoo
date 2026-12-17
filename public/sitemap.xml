@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://zozitattoo.hu/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://zozitattoo.hu/og-zozi-tattoo.jpg</image:loc>
+      <image:title>Realisztikus Elvis Presley portré tetoválás, Zozi Tattoo Budapest</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://zozitattoo.hu/photos/work-monroe.webp</image:loc>
+      <image:title>Realisztikus Marilyn Monroe portré tetoválás, fekete-fehér</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://zozitattoo.hu/photos/work-atlas.webp</image:loc>
+      <image:title>Atlasz teljes hát tetoválás, fekete-fehér</image:title>
+    </image:image>
+  </url>
+</urlset>

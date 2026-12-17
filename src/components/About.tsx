@@ -68,8 +68,8 @@ export default function About() {
             </p>
             <p>
               Ha van ötleted, küldj referencia képet emailben, vagy hívj fel, és megbeszéljük a
-              méretet, a helyet és az időpontot. Időpontot telefonon és emailben tudsz kérni,
-              nyitvatartási időben.
+              méretet, a helyet és az időpontot. Időpontot telefonon, emailben vagy üzenetben
+              kérhetsz tőlem, nyitvatartási időben.
             </p>
           </div>
 

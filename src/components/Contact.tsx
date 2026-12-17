@@ -79,9 +79,8 @@ export default function Contact() {
         <SectionHeading index="04" eyebrow="Kapcsolat" title="IDŐPONTKÉRÉS" />
 
         <p data-reveal className="mb-12 max-w-xl text-[17px] leading-relaxed text-neutral-300">
-          Online foglalás nincs, időpontot telefonon és emailben tudsz kérni. Írd meg az
-          ötleted, a tervezett méretet és helyet, referencia képpel együtt, így gyorsabb az
-          egyeztetés.
+          Időpontot telefonon, emailben vagy üzenetben kérhetsz tőlem. Írd meg az ötleted, a
+          tervezett méretet és helyet, referencia képpel együtt, így gyorsabb az egyeztetés.
         </p>
 
         {/* Óriás telefonszám, egy koppintásra hívható */}

@@ -1,6 +1,7 @@
 import { site } from '../data/site';
 import { useImages } from '../store/ImagesContext';
 import SectionHeading from './SectionHeading';
+import { SkeletonBlock, SkeletonImage } from './Skeleton';
 
 const stats = [
   { value: `${site.experienceYears}+ év`, label: 'Tetoválói tapasztalat' },
@@ -9,7 +10,7 @@ const stats = [
 ];
 
 export default function About() {
-  const { aboutImage } = useImages();
+  const { aboutImage, imagesLoading } = useImages();
 
   return (
     <section
@@ -28,14 +29,18 @@ export default function About() {
           REALIZMUS
         </span>
 
-        {aboutImage && (
+        {(imagesLoading || aboutImage) && (
           <figure data-reveal className="relative z-10 w-[84%] md:col-span-5 md:mt-16 md:w-full">
-            <img
-              src={aboutImage.src}
-              alt={aboutImage.alt}
-              className="photo-shadow aspect-[25/26] w-full object-cover"
-              loading="lazy"
-            />
+            {imagesLoading || !aboutImage ? (
+              <SkeletonBlock className="photo-shadow aspect-[25/26] w-full" />
+            ) : (
+              <SkeletonImage
+                src={aboutImage.src}
+                alt={aboutImage.alt}
+                wrapperClassName="photo-shadow"
+                imgClassName="aspect-[25/26] w-full object-cover"
+              />
+            )}
             <figcaption className="mt-2 flex items-baseline justify-between gap-3 text-[10px] font-semibold tracking-[0.16em] whitespace-nowrap text-neutral-500 uppercase">
               <span>{site.name}</span>
               <span>Budapest, {site.district}</span>

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { Category, Placement, SiteImage } from '../data/images';
 import { useImages } from '../store/ImagesContext';
+import { SkeletonBlock, SkeletonImage } from '../components/Skeleton';
 
 // Egyszerű képkezelő, parasztnyelven.
 // Nincs natív legördülő, alert vagy confirm: minden választás nagy gombokkal
@@ -116,6 +117,7 @@ export default function Admin() {
   const {
     images,
     apiOnline,
+    imagesLoading,
     login,
     addImages,
     updateImage,
@@ -335,11 +337,15 @@ export default function Admin() {
               }`}
             >
               <span className="text-base font-bold leading-snug">{t.label}</span>
-              <span
-                className={`font-display text-3xl leading-none ${active ? 'text-black' : 'text-neutral-500'}`}
-              >
-                {countFor(t)}
-              </span>
+              {imagesLoading ? (
+                <SkeletonBlock className="h-7 w-8 shrink-0" />
+              ) : (
+                <span
+                  className={`font-display text-3xl leading-none ${active ? 'text-black' : 'text-neutral-500'}`}
+                >
+                  {countFor(t)}
+                </span>
+              )}
             </button>
           );
         })}
@@ -348,7 +354,24 @@ export default function Admin() {
       <h2 className="font-display text-3xl tracking-wide text-white">{activeTab.label}</h2>
       <p className="mb-6 mt-1.5 text-base leading-relaxed text-neutral-400">{activeTab.intro}</p>
 
-      {visible.length === 0 ? (
+      {imagesLoading ? (
+        <ul aria-hidden="true" aria-busy="true" className="space-y-6">
+          {[0, 1, 2].map((i) => (
+            <li key={i} className="border border-white/10 bg-coal photo-shadow">
+              <SkeletonBlock className="aspect-[4/3] w-full" />
+              <div className="p-4 sm:p-5">
+                <SkeletonBlock className="h-5 w-3/4" />
+                <SkeletonBlock className="mt-3 h-4 w-1/2" />
+                <SkeletonBlock className="mt-5 h-14 w-full" />
+                <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+                  <SkeletonBlock className="h-14 w-full" />
+                  <SkeletonBlock className="h-14 w-full" />
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : visible.length === 0 ? (
         <p className="border border-white/15 bg-coal px-5 py-8 text-center text-base text-neutral-400">
           Itt még nincs kép. Tölts fel egyet a fenti nagy gombbal, vagy egy másik képnél nyomd meg,
           hogy ide kerüljön.
@@ -360,11 +383,10 @@ export default function Admin() {
             return (
               <li key={img.id} className="border border-white/10 bg-coal photo-shadow">
                 <div className="relative">
-                  <img
+                  <SkeletonImage
                     src={img.src}
                     alt={img.alt}
-                    className="aspect-[4/3] w-full object-cover"
-                    loading="lazy"
+                    imgClassName="aspect-[4/3] w-full object-cover"
                   />
                   <span className="absolute left-0 top-0 bg-white px-3.5 py-2 font-display text-2xl leading-none tracking-wide text-black">
                     {index + 1}. kép
@@ -790,10 +812,11 @@ export default function Admin() {
         >
           <div className="w-full border-t border-white/20 bg-coal p-5 pb-8 sm:max-w-md sm:border">
             <h2 className="font-display text-3xl tracking-wide text-white">BIZTOSAN TÖRLÖD?</h2>
-            <img
+            <SkeletonImage
               src={toDelete.src}
               alt={toDelete.alt}
-              className="mt-4 aspect-[4/3] w-full object-cover"
+              wrapperClassName="mt-4"
+              imgClassName="aspect-[4/3] w-full object-cover"
             />
             <p className="mt-4 text-base leading-relaxed text-neutral-300">
               Ez a kép lekerül az oldalról, és végleg törlődik. {whereIs(toDelete)}.

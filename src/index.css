@@ -137,6 +137,41 @@ html.lenis body {
   user-select: none;
 }
 
+/* Skeleton betöltési állapot finom shimmer effekttel */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: #171717;
+  isolation: isolate;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.07) 38%,
+    rgba(255, 255, 255, 0.16) 50%,
+    rgba(255, 255, 255, 0.07) 62%,
+    transparent 100%
+  );
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+}
+@keyframes skeleton-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+    transform: none;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+  }
+}
+
 /* Accessibility: látható fókusz, jobb kontraszt, kevesebb mozgás kérésre */
 :focus-visible {
   outline: 3px solid #ffffff;

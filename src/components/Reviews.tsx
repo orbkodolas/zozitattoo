@@ -1,6 +1,8 @@
 import { Star } from 'lucide-react';
 import { site } from '../data/site';
 import SectionHeading from './SectionHeading';
+import { SkeletonBlock } from './Skeleton';
+import { useImages } from '../store/ImagesContext';
 
 // Kiemelt Google vélemények a szalon adatlapjáról.
 const reviews = [
@@ -29,6 +31,7 @@ function Stars({ size = 18 }: { size?: number }) {
 }
 
 export default function Reviews() {
+  const { imagesLoading } = useImages();
   return (
     <section
       id="velemenyek"
@@ -36,6 +39,26 @@ export default function Reviews() {
     >
       <SectionHeading index="03" eyebrow="Google vélemények" title="VÉLEMÉNYEK" />
 
+      {imagesLoading ? (
+        <div aria-hidden="true" aria-busy="true" className="grid gap-14 md:grid-cols-12 md:gap-8">
+          <div className="md:col-span-4">
+            <SkeletonBlock className="h-32 w-48 max-w-full md:h-44" />
+            <SkeletonBlock className="mt-5 h-5 w-32" />
+            <SkeletonBlock className="mt-5 h-4 w-56 max-w-full" />
+            <SkeletonBlock className="mt-2 h-4 w-40" />
+          </div>
+          <div className="md:col-span-7 md:col-start-6">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="border-t border-white/20 py-8 last:border-b">
+                <SkeletonBlock className="h-10 w-14" />
+                <SkeletonBlock className="mt-5 h-6 w-full max-w-xl" />
+                <SkeletonBlock className="mt-2 h-6 w-3/4 max-w-md" />
+                <SkeletonBlock className="mt-6 h-4 w-44" />
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
       <div className="grid gap-14 md:grid-cols-12 md:gap-8">
         <div data-reveal className="md:col-span-4">
           <p className="font-display text-[clamp(120px,34vw,220px)] leading-[0.85] text-white [text-shadow:0_14px_44px_rgba(255,255,255,0.22)]">
@@ -78,6 +101,7 @@ export default function Reviews() {
           ))}
         </div>
       </div>
+      )}
     </section>
   );
 }

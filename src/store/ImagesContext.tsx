@@ -24,6 +24,8 @@ interface ImagesStore {
   backgroundImage: SiteImage | undefined;
   /** Igaz, ha a képek a backend API-ból jönnek (Neon). */
   apiOnline: boolean;
+  /** Igaz az első API betöltés alatt, skeleton állapotokhoz. */
+  imagesLoading: boolean;
   /** Admin belépés az API-n keresztül; tartalékként a bemutató jelszó. */
   login: (password: string) => Promise<boolean>;
   /** Jelszó módosítása, tokenes hitelesítéssel. */
@@ -80,11 +82,16 @@ async function api(path: string, options: RequestInit = {}, token = '') {
 export function ImagesProvider({ children }: { children: ReactNode }) {
   const [images, setImages] = useState<SiteImage[]>(() => loadImages());
   const [apiOnline, setApiOnline] = useState(false);
+  const [imagesLoading, setImagesLoading] = useState(true);
   const tokenRef = useRef(sessionStorage.getItem(TOKEN_KEY) || '');
 
   // Képek betöltése az API-ból; ha nem elérhető, marad a helyi adat.
   useEffect(() => {
     let cancelled = false;
+    // Ha az API sokáig nem válaszol, a helyi képek jelennek meg skeleton helyett.
+    const fallbackTimer = window.setTimeout(() => {
+      if (!cancelled) setImagesLoading(false);
+    }, 6000);
     api('/api/images')
       .then((data) => {
         if (cancelled || !Array.isArray(data.images) || data.images.length === 0) return;
@@ -93,9 +100,14 @@ export function ImagesProvider({ children }: { children: ReactNode }) {
       })
       .catch(() => {
         if (!cancelled) setApiOnline(false);
+      })
+      .finally(() => {
+        window.clearTimeout(fallbackTimer);
+        if (!cancelled) setImagesLoading(false);
       });
     return () => {
       cancelled = true;
+      window.clearTimeout(fallbackTimer);
     };
   }, []);
 
@@ -311,6 +323,7 @@ export function ImagesProvider({ children }: { children: ReactNode }) {
       aboutImage: sorted.find((i) => i.placement === 'about'),
       backgroundImage: sorted.find((i) => i.placement === 'background'),
       apiOnline,
+      imagesLoading,
       login,
       changePassword,
       logout,
@@ -322,7 +335,7 @@ export function ImagesProvider({ children }: { children: ReactNode }) {
       replaceImage,
       resetImages,
     };
-  }, [images, apiOnline, login, changePassword, logout, addImages, updateImage, removeImage, moveImage, swapOrder, replaceImage, resetImages]);
+  }, [images, apiOnline, imagesLoading, login, changePassword, logout, addImages, updateImage, removeImage, moveImage, swapOrder, replaceImage, resetImages]);
 
   return <ImagesContext.Provider value={value}>{children}</ImagesContext.Provider>;
 }

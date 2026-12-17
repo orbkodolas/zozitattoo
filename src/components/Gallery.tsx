@@ -12,6 +12,7 @@ import { categoryLabels, type Category, type SiteImage } from '../data/images';
 import { useImages } from '../store/ImagesContext';
 import { lockScroll } from '../lib/scroll';
 import SectionHeading from './SectionHeading';
+import { SkeletonBlock, SkeletonImage } from './Skeleton';
 import { site } from '../data/site';
 
 type Filter = 'osszes' | Category;
@@ -64,14 +65,12 @@ function GalleryItem({
       className={`group block text-left focus:outline-none focus:ring-2 focus:ring-white ${className}`}
       aria-label={`Kép nagyítása: ${img.alt}`}
     >
-      <span className="photo-shadow block overflow-hidden bg-black">
-        <img
-          src={img.src}
-          alt={img.alt}
-          loading="lazy"
-          className={`${aspect} w-full object-cover object-[50%_22%] transition duration-700 group-hover:scale-[1.04]`}
-        />
-      </span>
+      <SkeletonImage
+        src={img.src}
+        alt={img.alt}
+        wrapperClassName="photo-shadow bg-black"
+        imgClassName={`${aspect} w-full object-cover object-[50%_22%] transition duration-700 group-hover:scale-[1.04]`}
+      />
       <Caption img={img} index={index} />
     </button>
   );
@@ -151,6 +150,33 @@ function GalleryFlow({
   return <div className="mt-8 flex flex-col gap-10 md:gap-16">{groups}</div>;
 }
 
+function GallerySkeleton() {
+  return (
+    <div aria-hidden="true" aria-busy="true">
+      <SkeletonBlock className="aspect-[4/5] w-full sm:aspect-[16/10]" />
+      <SkeletonBlock className="mt-3 h-3 w-36" />
+      <SkeletonBlock className="mt-2 h-3 w-24" />
+      <div className="mt-10 flex items-start gap-3 sm:gap-5">
+        <div className="w-[57%]">
+          <SkeletonBlock className="aspect-[3/4] w-full" />
+          <SkeletonBlock className="mt-3 h-3 w-28 max-w-full" />
+          <SkeletonBlock className="mt-2 h-3 w-20" />
+        </div>
+        <div className="mt-16 w-[43%] md:mt-24">
+          <SkeletonBlock className="aspect-[4/5] w-full" />
+          <SkeletonBlock className="mt-3 h-3 w-24 max-w-full" />
+          <SkeletonBlock className="mt-2 h-3 w-16" />
+        </div>
+      </div>
+      <div className="mt-12 ml-auto w-[78%] md:w-[46%]">
+        <SkeletonBlock className="aspect-[4/5] w-full" />
+        <SkeletonBlock className="mt-3 h-3 w-32 max-w-full" />
+        <SkeletonBlock className="mt-2 h-3 w-20" />
+      </div>
+    </div>
+  );
+}
+
 type Transform = { scale: number; x: number; y: number };
 const IDENTITY: Transform = { scale: 1, x: 0, y: 0 };
 const MAX_SCALE = 4;
@@ -177,6 +203,7 @@ function ZoomStage({
   const stageRef = useRef<HTMLDivElement>(null);
   const [transform, setTransformState] = useState<Transform>(IDENTITY);
   const [animating, setAnimating] = useState(false);
+  const [imageLoaded, setImageLoaded] = useState(false);
   const transformRef = useRef(transform);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const gesture = useRef<
@@ -393,11 +420,18 @@ function ZoomStage({
       onPointerUp={(e) => endPointer(e, false)}
       onPointerCancel={(e) => endPointer(e, true)}
     >
+      {!imageLoaded && (
+        <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center px-4 pb-6">
+          <SkeletonBlock className="aspect-[3/4] max-h-full w-full max-w-md" />
+        </div>
+      )}
       <img
         src={img.src}
         alt={img.alt}
         draggable={false}
-        className="absolute inset-0 h-full w-full object-contain px-2 pb-6"
+        onLoad={() => setImageLoaded(true)}
+        onError={() => setImageLoaded(true)}
+        className={`absolute inset-0 h-full w-full object-contain px-2 pb-6 transition-opacity duration-700 ${imageLoaded ? 'opacity-100' : 'opacity-0'}`}
         style={{
           transform: `translate(${transform.x}px, ${transform.y}px) scale(${transform.scale})`,
           transition: animating ? 'transform 260ms ease' : 'none',
@@ -415,7 +449,7 @@ function ZoomStage({
 }
 
 export default function Gallery() {
-  const { gallery } = useImages();
+  const { gallery, imagesLoading } = useImages();
   const [filter, setFilter] = useState<Filter>('osszes');
   const [lightbox, setLightbox] = useState<number | null>(null);
 
@@ -475,20 +509,30 @@ export default function Gallery() {
               }`}
             >
               {f.label}
-              <span
-                className={`ml-2 ${filter === f.value ? 'text-neutral-500' : 'text-neutral-600'}`}
-              >
-                {countFor(f.value)}
-              </span>
+              {imagesLoading ? (
+                <SkeletonBlock className="ml-2 inline-block h-3 w-5 align-middle" />
+              ) : (
+                <span
+                  className={`ml-2 ${filter === f.value ? 'text-neutral-500' : 'text-neutral-600'}`}
+                >
+                  {countFor(f.value)}
+                </span>
+              )}
             </button>
           ))}
         </div>
 
-        <p data-reveal className="mb-7 text-sm text-neutral-500">
-          {visible.length} munka a falon. Koppints egy képre a nagyításhoz.
-        </p>
+        {imagesLoading ? (
+          <SkeletonBlock className="mb-7 h-4 w-72 max-w-full" />
+        ) : (
+          <p data-reveal className="mb-7 text-sm text-neutral-500">
+            {visible.length} munka a falon. Koppints egy képre a nagyításhoz.
+          </p>
+        )}
 
-        {visible.length === 0 ? (
+        {imagesLoading ? (
+          <GallerySkeleton />
+        ) : visible.length === 0 ? (
           <p className="py-16 text-center text-neutral-500">
             Ebben a kategóriában még nincs kép.
           </p>
@@ -503,14 +547,12 @@ export default function Gallery() {
                 className="group block w-full text-left focus:outline-none focus:ring-2 focus:ring-white"
                 aria-label={`Kép nagyítása: ${feature.alt}`}
               >
-                <span className="photo-shadow block overflow-hidden bg-black">
-                  <img
-                    src={feature.src}
-                    alt={feature.alt}
-                    loading="lazy"
-                    className="aspect-[4/5] w-full object-cover object-[50%_32%] transition duration-700 group-hover:scale-[1.03] sm:aspect-[16/10]"
-                  />
-                </span>
+                <SkeletonImage
+                  src={feature.src}
+                  alt={feature.alt}
+                  wrapperClassName="photo-shadow bg-black"
+                  imgClassName="aspect-[4/5] w-full object-cover object-[50%_32%] transition duration-700 group-hover:scale-[1.03] sm:aspect-[16/10]"
+                />
                 <Caption img={feature} index={0} />
               </button>
             )}

@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { site } from '../data/site';
 import { useImages } from '../store/ImagesContext';
+import { SkeletonBlock } from './Skeleton';
 
 export default function Hero() {
-  const { featured, gallery } = useImages();
+  const { featured, gallery, imagesLoading } = useImages();
   const slides = featured.length > 0 ? featured : gallery.slice(0, 1);
   const [active, setActive] = useState(0);
+  const [loadedSrcs, setLoadedSrcs] = useState<ReadonlySet<string>>(() => new Set());
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
@@ -13,10 +15,10 @@ export default function Hero() {
   }, [slides.length]);
 
   useEffect(() => {
-    if (slides.length < 2) return;
+    if (slides.length < 2 || imagesLoading) return;
     const timer = setInterval(() => setActive((a) => (a + 1) % slides.length), 5000);
     return () => clearInterval(timer);
-  }, [active, slides.length]);
+  }, [active, slides.length, imagesLoading]);
 
   const onPointerDown = (event: PointerEvent<HTMLElement>) => {
     swipeStart.current = { x: event.clientX, y: event.clientY };
@@ -38,6 +40,11 @@ export default function Hero() {
     );
   };
 
+  const activeLoaded = slides[active] ? loadedSrcs.has(slides[active].src) : false;
+  const showSkeleton = imagesLoading || !activeLoaded;
+  const markLoaded = (src: string) =>
+    setLoadedSrcs((prev) => (prev.has(src) ? prev : new Set(prev).add(src)));
+
   return (
     <section
       className="relative h-[100svh] cursor-grab touch-pan-y overflow-hidden bg-black select-none active:cursor-grabbing"
@@ -54,8 +61,12 @@ export default function Hero() {
           src={img.src}
           alt={i === active ? img.alt : ''}
           aria-hidden={i !== active}
+          onLoad={() => markLoaded(img.src)}
+          onError={() => markLoaded(img.src)}
           className={`absolute inset-0 h-full w-full object-cover object-[50%_20%] transition-opacity duration-1000 ${
-            i === active ? 'opacity-100' : 'pointer-events-none opacity-0'
+            i === active && loadedSrcs.has(img.src)
+              ? 'opacity-100'
+              : 'pointer-events-none opacity-0'
           }`}
           draggable={false}
           loading={i === 0 ? 'eager' : 'lazy'}
@@ -63,13 +74,31 @@ export default function Hero() {
         />
       ))}
 
+      {showSkeleton && (
+        <div aria-hidden="true" className="absolute inset-0 z-[5]">
+          <SkeletonBlock className="h-full w-full" />
+          <div className="absolute inset-x-0 bottom-0">
+            <div className="mx-auto w-full max-w-7xl px-4 pb-[calc(4.75rem+env(safe-area-inset-bottom))] sm:px-6 lg:pb-8">
+              <SkeletonBlock className="h-9 w-56 max-w-[72vw] sm:h-12 sm:w-80" style={{ backgroundColor: '#2b2b2b' }} />
+              <SkeletonBlock className="mt-3 h-3 w-72 max-w-[86vw]" style={{ backgroundColor: '#2b2b2b' }} />
+              <div className="mt-5 flex items-center justify-center gap-2">
+                <SkeletonBlock className="h-[3px] w-7 rounded-full" style={{ backgroundColor: '#2b2b2b' }} />
+                <SkeletonBlock className="h-[5px] w-[5px] rounded-full" style={{ backgroundColor: '#2b2b2b' }} />
+                <SkeletonBlock className="h-[5px] w-[5px] rounded-full" style={{ backgroundColor: '#2b2b2b' }} />
+                <SkeletonBlock className="h-[5px] w-[5px] rounded-full" style={{ backgroundColor: '#2b2b2b' }} />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Gradiens csak a szöveg mögött, a kép alján, fokozatosan átlátszóra. */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%] bg-gradient-to-t from-black/90 via-black/40 to-transparent"
       />
 
-      <div className="absolute inset-x-0 bottom-0 z-10">
+      <div className={`absolute inset-x-0 bottom-0 z-10 transition-opacity duration-700 ${showSkeleton ? 'pointer-events-none opacity-0' : 'opacity-100'}`}>
         <div className="mx-auto w-full max-w-7xl px-4 pb-[calc(4.75rem+env(safe-area-inset-bottom))] sm:px-6 lg:pb-8">
           <h1 className="font-display text-[36px] leading-[0.9] tracking-[0.04em] whitespace-nowrap text-white sm:text-5xl md:text-6xl">
             ZOZI <span className="text-neutral-400">TATTOO</span>

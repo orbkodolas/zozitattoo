@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { ArrowUpRight, Mail, Navigation, Phone } from 'lucide-react';
 import { site } from '../data/site';
 import { useImages } from '../store/ImagesContext';
 import SectionHeading from './SectionHeading';
+import { SkeletonBlock } from './Skeleton';
 
 function Row({
   label,
@@ -43,19 +45,32 @@ function Row({
 }
 
 export default function Contact() {
-  const { backgroundImage } = useImages();
+  const { backgroundImage, imagesLoading } = useImages();
+  const [mapLoaded, setMapLoaded] = useState(false);
+  const [backgroundLoaded, setBackgroundLoaded] = useState(false);
 
   return (
     <section id="kapcsolat" className="relative scroll-mt-16 overflow-hidden">
-      {backgroundImage && (
+      {(imagesLoading || backgroundImage) && (
         <>
-          <img
-            src={backgroundImage.src}
-            alt=""
-            aria-hidden
-            loading="lazy"
-            className="absolute inset-0 h-full w-full object-cover opacity-20"
-          />
+          {imagesLoading || !backgroundImage ? (
+            <SkeletonBlock className="absolute inset-0 h-full w-full opacity-40" />
+          ) : (
+            <>
+              {!backgroundLoaded && (
+                <SkeletonBlock className="absolute inset-0 h-full w-full opacity-40" />
+              )}
+              <img
+                src={backgroundImage.src}
+                alt=""
+                aria-hidden
+                loading="lazy"
+                onLoad={() => setBackgroundLoaded(true)}
+                onError={() => setBackgroundLoaded(true)}
+                className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${backgroundLoaded ? 'opacity-20' : 'opacity-0'}`}
+              />
+            </>
+          )}
           <div className="absolute inset-0 bg-gradient-to-b from-black via-black/75 to-black" />
         </>
       )}
@@ -155,12 +170,22 @@ export default function Contact() {
               <Navigation size={19} /> Útvonal tervezése
             </a>
           </div>
-          <div className="border border-white/25 shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
+          <div className="relative border border-white/25 shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
+            {!mapLoaded && (
+              <div aria-hidden="true" className="absolute inset-0 z-10">
+                <SkeletonBlock className="h-full w-full" />
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+                  <SkeletonBlock className="h-4 w-36" style={{ backgroundColor: '#2b2b2b' }} />
+                  <SkeletonBlock className="mx-auto mt-3 h-3 w-24" style={{ backgroundColor: '#2b2b2b' }} />
+                </div>
+              </div>
+            )}
             <iframe
               title="Zozi Tattoo térkép, 1191 Budapest, Katica utca 1."
               src="https://www.google.com/maps?q=Zozi+Tattoo+1191+Budapest+Katica+utca+1&z=16&output=embed"
-              className="block h-[340px] w-full grayscale contrast-[1.05] md:h-[440px]"
+              className={`block h-[340px] w-full grayscale contrast-[1.05] transition-opacity duration-700 md:h-[440px] ${mapLoaded ? 'opacity-100' : 'opacity-0'}`}
               loading="lazy"
+              onLoad={() => setMapLoaded(true)}
               referrerPolicy="no-referrer-when-downgrade"
               allowFullScreen
             />

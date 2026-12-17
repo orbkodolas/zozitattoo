@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { focusFor } from '../data/images';
+import { focusFor, heroFocusFor } from '../data/images';
 import { site } from '../data/site';
 import { useImages } from '../store/ImagesContext';
 import { SkeletonBlock } from './Skeleton';
@@ -58,26 +58,11 @@ export default function Hero() {
       }}
     >
       {/*
-        Kiemelt munka, a tetoválás fókuszban.
-        Mobilon teljes viewportos kép, képenkénti fókuszponttal.
-        Asztalin az álló képek fekvő keretben levágódnának (csak váll és
-        nyak látszana), ezért ott a teljes munka látszik levágás nélkül,
-        jobbra rendezve, mögötte ugyanaz a kép elmosva tölti ki a teret.
+        Kiemelt munka teljes képes heróban, mobilon és asztalin is a kép
+        fedi a teljes viewportot (object-cover). Képenkénti fókuszpont
+        tartja a tetoválást középpontban, asztalin külön hero-fókusszal,
+        hogy a munka lényege látszódjon, ne a váll vagy a nyak.
       */}
-      {slides.map((img, i) => (
-        <img
-          key={`backdrop-${img.id}`}
-          src={img.src}
-          alt=""
-          aria-hidden
-          style={{ objectPosition: focusFor(img) }}
-          className={`absolute inset-0 hidden h-full w-full scale-110 object-cover opacity-0 blur-2xl brightness-[0.45] saturate-50 transition-opacity duration-1000 lg:block ${
-            i === active && loadedSrcs.has(img.src) ? 'opacity-100' : 'pointer-events-none'
-          }`}
-          draggable={false}
-          loading={i === 0 ? 'eager' : 'lazy'}
-        />
-      ))}
       {slides.map((img, i) => (
         <img
           key={img.id}
@@ -86,8 +71,11 @@ export default function Hero() {
           aria-hidden={i !== active}
           onLoad={() => markLoaded(img.src)}
           onError={() => markLoaded(img.src)}
-          style={{ ['--focus' as string]: focusFor(img) }}
-          className={`absolute inset-0 h-full w-full object-cover object-[var(--focus)] transition-opacity duration-1000 lg:object-contain lg:object-[80%_50%] lg:drop-shadow-[0_0_60px_rgba(0,0,0,0.85)] ${
+          style={{
+            ['--focus' as string]: focusFor(img),
+            ['--hero-focus' as string]: heroFocusFor(img),
+          }}
+          className={`absolute inset-0 h-full w-full object-cover object-[var(--focus)] transition-opacity duration-1000 lg:object-[var(--hero-focus)] ${
             i === active && loadedSrcs.has(img.src)
               ? 'opacity-100'
               : 'pointer-events-none opacity-0'

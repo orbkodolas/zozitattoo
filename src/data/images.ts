@@ -62,6 +62,23 @@ export function focusFor(img: Pick<SiteImage, 'id'>): string {
   return imageFocus[img.id] ?? '50% 50%';
 }
 
+/**
+ * Hero fókuszpont asztali, fekvő teljes képes kerethez: a kép a teljes
+ * viewportot fedi (object-cover), a látható sáv a tetoválás lényegére
+ * (arc, figura) essen, ne a vállra vagy nyakra. Mobilon a fókuszpont
+ * vízszintes része számít, az megegyezik a galéria fókuszával.
+ */
+export const heroFocus: Record<string, string> = {
+  'work-elvis': '50% 50%',
+  'work-monroe': '45% 30%',
+  'work-atlas': '50% 36%',
+  'work-samurai': '55% 34%',
+};
+
+export function heroFocusFor(img: Pick<SiteImage, 'id'>): string {
+  return heroFocus[img.id] ?? focusFor(img);
+}
+
 // Az ügyfél valódi munkái az Instagramjáról (@zozitattoo_budapest)
 // és az InkFinder profiljáról, mobilra optimalizált WebP formátumban.
 export const defaultImages: SiteImage[] = [

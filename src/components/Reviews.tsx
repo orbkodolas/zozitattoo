@@ -1,28 +1,15 @@
 import { Star } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { site } from '../data/site';
 import SectionHeading from './SectionHeading';
 import { SkeletonBlock } from './Skeleton';
 import { useImages } from '../store/ImagesContext';
 
-// Kiemelt Google vélemények a szalon adatlapjáról.
-const reviews = [
-  {
-    name: 'Google vélemény',
-    text: 'Zozi profi munkát végez minden alkalommal.',
-  },
-  {
-    name: 'Google vélemény',
-    text: 'Gyönyörű, igényes, tiszta munka és korrekt ügyfélkezelés.',
-  },
-  {
-    name: 'Google vélemény',
-    text: 'Profi tetováló a Zozi, nyugodt szívvel ajánlom.',
-  },
-];
 
 function Stars({ size = 18 }: { size?: number }) {
+  const { t } = useTranslation();
   return (
-    <span className="flex gap-1" aria-label="5 csillag">
+    <span className="flex gap-1" aria-label={t('reviews.stars')}>
       {Array.from({ length: 5 }).map((_, i) => (
         <Star key={i} size={size} className="fill-white text-white" />
       ))}
@@ -31,13 +18,15 @@ function Stars({ size = 18 }: { size?: number }) {
 }
 
 export default function Reviews() {
+  const { t } = useTranslation();
   const { imagesLoading } = useImages();
+  const reviews = [t('reviews.review1'), t('reviews.review2'), t('reviews.review3')];
   return (
     <section
       id="velemenyek"
       className="mx-auto max-w-7xl scroll-mt-16 px-4 py-14 sm:px-6 md:py-24"
     >
-      <SectionHeading index="03" eyebrow="Google vélemények" title="VÉLEMÉNYEK" />
+      <SectionHeading index="03" eyebrow={t('reviews.eyebrow')} title={t('reviews.title')} />
 
       {imagesLoading ? (
         <div aria-hidden="true" aria-busy="true" className="grid gap-14 md:grid-cols-12 md:gap-8">
@@ -62,13 +51,13 @@ export default function Reviews() {
       <div className="grid gap-14 md:grid-cols-12 md:gap-8">
         <div data-reveal className="md:col-span-4">
           <p className="font-display text-[clamp(120px,34vw,220px)] leading-[0.85] text-white [text-shadow:0_14px_44px_rgba(255,255,255,0.22)]">
-            {site.rating}
+            {t('rating')}
           </p>
           <div className="mt-4">
             <Stars size={22} />
           </div>
           <p className="mt-4 max-w-xs text-[17px] leading-relaxed text-neutral-400">
-            {site.reviewCount} vélemény alapján a Google felületén.
+            {t('reviews.basedOn', { count: site.reviewCount })}
           </p>
         </div>
 
@@ -89,12 +78,12 @@ export default function Reviews() {
                 </span>
               </div>
               <blockquote className="-mt-5 max-w-xl text-[21px] leading-snug font-medium text-white md:text-2xl">
-                {review.text}
+                {review}
               </blockquote>
               <figcaption className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
                 <Stars size={15} />
                 <span className="text-[12px] font-semibold tracking-[0.24em] text-neutral-500 uppercase">
-                  {review.name}
+                  {t('reviews.googleReview')}
                 </span>
               </figcaption>
             </figure>

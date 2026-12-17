@@ -1,17 +1,20 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Mail, Phone } from 'lucide-react';
 import { site } from '../data/site';
 import { scrollToId } from '../lib/scroll';
 
 const links = [
-  { id: 'bemutatkozas', label: 'Bemutatkozás' },
-  { id: 'galeria', label: 'Tetoválás galéria' },
-  { id: 'velemenyek', label: 'Vélemények' },
-  { id: 'kapcsolat', label: 'Kapcsolat' },
+  { id: 'bemutatkozas', labelKey: 'nav.about' },
+  { id: 'galeria', labelKey: 'nav.gallery' },
+  { id: 'velemenyek', labelKey: 'nav.reviews' },
+  { id: 'kapcsolat', labelKey: 'nav.contact' },
 ];
 
 export default function Header() {
+  const { t, i18n } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const lang = i18n.language.startsWith('hu') ? 'hu' : 'en';
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -37,7 +40,7 @@ export default function Header() {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
           className="flex shrink-0 items-center gap-2.5 text-left font-display text-[22px] leading-none tracking-[0.1em] whitespace-nowrap text-white min-[380px]:text-[24px] sm:text-[26px] sm:tracking-[0.12em]"
-          aria-label="Zozi Tattoo, vissza a tetejére"
+          aria-label={t('nav.backToTop')}
         >
           <img
             src={`${import.meta.env.BASE_URL}logo-zozi.svg`}
@@ -52,7 +55,7 @@ export default function Header() {
 
         <nav
           className="hidden items-center gap-5 lg:flex xl:gap-8"
-          aria-label="Főmenü"
+          aria-label={t('nav.mainMenu')}
         >
           {links.map((link, i) => (
             <a
@@ -67,7 +70,7 @@ export default function Header() {
               <span className="mr-1.5 text-neutral-600 group-hover:text-neutral-400">
                 0{i + 1}
               </span>
-              {link.label}
+              {t(link.labelKey)}
             </a>
           ))}
         </nav>
@@ -81,25 +84,46 @@ export default function Header() {
           <div className="hidden items-stretch lg:flex">
             <a
               href={site.emailHref}
-              aria-label={`Email küldése: ${site.email}`}
+              aria-label={t('nav.sendEmail', { email: site.email })}
               className="flex w-12 items-center justify-center border-l border-white/15 text-white transition hover:bg-white hover:text-black"
             >
               <Mail size={18} />
             </a>
             <a
               href={site.phoneHref}
-              aria-label={`Hívás: ${site.phoneDisplay}`}
+              aria-label={t('nav.callNumber', { phone: site.phoneDisplay })}
               className="cta-shadow flex items-center gap-2 bg-white px-3 text-sm font-bold tracking-wide whitespace-nowrap text-black uppercase transition hover:bg-neutral-200 sm:px-4"
             >
               <Phone size={16} className="shrink-0" />
               <span className="hidden xl:inline">{site.phoneDisplay}</span>
-              <span className="xl:hidden">Hívás</span>
+              <span className="xl:hidden">{t('nav.call')}</span>
             </a>
+          </div>
+          <div
+            className="flex items-stretch border-l border-white/15"
+            role="group"
+            aria-label={t('nav.language')}
+          >
+            {(['hu', 'en'] as const).map((code) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => void i18n.changeLanguage(code)}
+                aria-pressed={lang === code}
+                className={`px-2 text-[12px] font-bold tracking-[0.12em] uppercase transition sm:px-2.5 ${
+                  lang === code
+                    ? 'bg-white text-black'
+                    : 'text-neutral-400 hover:bg-white/10 hover:text-white'
+                }`}
+              >
+                {code}
+              </button>
+            ))}
           </div>
           <button
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
-            aria-label={menuOpen ? 'Menü bezárása' : 'Menü megnyitása'}
+            aria-label={menuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
             aria-expanded={menuOpen}
             aria-controls="mobil-menu"
             className="flex w-12 items-center justify-center border-l border-white/15 text-white transition hover:bg-white hover:text-black lg:hidden"
@@ -123,7 +147,7 @@ export default function Header() {
       {menuOpen && (
         <nav
           id="mobil-menu"
-          aria-label="Mobil menü"
+          aria-label={t('nav.mobileMenu')}
           className="border-t border-white/15 bg-black lg:hidden"
         >
           {links.map((link, i) => (
@@ -136,7 +160,7 @@ export default function Header() {
               }}
               className="flex min-h-14 items-center justify-between border-b border-white/10 px-4 text-sm font-semibold tracking-[0.16em] whitespace-nowrap text-white uppercase last:border-b-0 sm:px-6"
             >
-              <span>{link.label}</span>
+              <span>{t(link.labelKey)}</span>
               <span className="text-neutral-600">0{i + 1}</span>
             </a>
           ))}

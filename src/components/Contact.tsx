@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, Mail, Navigation, Phone } from 'lucide-react';
 import { site } from '../data/site';
 import { useImages } from '../store/ImagesContext';
@@ -45,7 +46,13 @@ function Row({
 }
 
 export default function Contact() {
+  const { t } = useTranslation();
   const { backgroundImage, imagesLoading } = useImages();
+  const hours = [
+    { day: t('contact.monday'), time: '8:30 – 17:00' },
+    { day: t('contact.tueFri'), time: '9:00 – 17:00' },
+    { day: t('contact.satSun'), time: t('contact.closed') },
+  ];
   const [mapLoaded, setMapLoaded] = useState(false);
   const [backgroundLoaded, setBackgroundLoaded] = useState(false);
 
@@ -76,11 +83,10 @@ export default function Contact() {
       )}
 
       <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-24">
-        <SectionHeading index="04" eyebrow="Kapcsolat" title="IDŐPONTKÉRÉS" />
+        <SectionHeading index="04" eyebrow={t('contact.eyebrow')} title={t('contact.title')} />
 
         <p data-reveal className="mb-12 max-w-xl text-[17px] leading-relaxed text-neutral-300">
-          Időpontot telefonon, emailben vagy üzenetben kérhetsz tőlem. Írd meg az ötleted, a
-          tervezett méretet és helyet, referencia képpel együtt, így gyorsabb az egyeztetés.
+          {t('contact.intro')}
         </p>
 
         {/* Óriás telefonszám, egy koppintásra hívható */}
@@ -88,10 +94,10 @@ export default function Contact() {
           data-reveal
           href={site.phoneHref}
           className="group block"
-          aria-label={`Hívás: ${site.phoneDisplay}`}
+          aria-label={t('nav.callNumber', { phone: site.phoneDisplay })}
         >
           <span className="text-[12px] font-semibold tracking-[0.28em] text-neutral-400 uppercase">
-            Telefon
+            {t('contact.phone')}
           </span>
           <span className="mt-1 block font-display text-[clamp(56px,15.5vw,150px)] leading-[0.9] tracking-[0.02em] whitespace-nowrap text-white transition group-hover:text-neutral-300 [text-shadow:0_14px_44px_rgba(0,0,0,0.8)]">
             {site.phoneDisplay}
@@ -103,19 +109,19 @@ export default function Contact() {
             href={site.phoneHref}
             className="cta-shadow flex flex-1 items-center justify-center gap-2.5 bg-white px-4 py-4 text-base font-bold tracking-wide whitespace-nowrap text-black uppercase transition hover:bg-neutral-200 sm:flex-none sm:px-6"
           >
-            <Phone size={19} /> Hívás most
+            <Phone size={19} /> {t('contact.callNow')}
           </a>
           <a
             href={site.emailHref}
             className="cta-shadow-dark flex flex-1 items-center justify-center gap-2.5 border border-white/45 bg-black/45 px-4 py-4 text-base font-bold tracking-wide whitespace-nowrap text-white uppercase backdrop-blur transition hover:bg-white hover:text-black sm:flex-none sm:px-6"
           >
-            <Mail size={19} /> Email
+            <Mail size={19} /> {t('contact.email')}
           </a>
         </div>
 
         <div data-reveal className="mt-16 grid gap-x-16 md:grid-cols-2">
           <div className="min-w-0">
-            <Row label="Email" href={site.emailHref}>
+            <Row label={t('contact.email')} href={site.emailHref}>
               <span className="block truncate text-lg font-semibold text-white">
                 {site.email}
               </span>
@@ -130,15 +136,15 @@ export default function Contact() {
             </Row>
           </div>
           <div className="min-w-0">
-            <Row label="Cím" href={site.mapHref} external>
+            <Row label={t('contact.address')} href={site.mapHref} external>
               <span className="block text-lg font-semibold text-white">{site.address}</span>
               <span className="mt-0.5 block text-sm text-neutral-500">
-                Budapest, {site.district} · Útvonal tervezése
+                Budapest, {site.district} · {t('contact.directions')}
               </span>
             </Row>
-            <Row label="Nyitvatartás">
+            <Row label={t('contact.openingHours')}>
               <dl className="space-y-1.5">
-                {site.hours.map((row) => (
+                {hours.map((row) => (
                   <div key={row.day} className="flex items-baseline justify-between gap-4">
                     <dt className="text-neutral-400">{row.day}</dt>
                     <dd className="font-semibold whitespace-nowrap text-white">{row.time}</dd>
@@ -154,7 +160,7 @@ export default function Contact() {
           <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
             <div>
               <span className="text-[11px] font-semibold tracking-[0.28em] text-neutral-500 uppercase">
-                Térkép
+                {t('contact.map')}
               </span>
               <p className="mt-1 text-lg font-semibold text-white">
                 {site.address} · {site.district}
@@ -166,7 +172,7 @@ export default function Contact() {
               rel="noreferrer"
               className="cta-shadow flex items-center justify-center gap-2.5 bg-white px-6 py-4 text-base font-bold tracking-wide whitespace-nowrap text-black uppercase transition hover:bg-neutral-200"
             >
-              <Navigation size={19} /> Útvonal tervezése
+              <Navigation size={19} /> {t('contact.directions')}
             </a>
           </div>
           <div className="relative border border-white/25 shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
@@ -180,8 +186,8 @@ export default function Contact() {
               </div>
             )}
             <iframe
-              title="Zozi Tattoo térkép, 1191 Budapest, Katica utca 1."
-              src="https://www.google.com/maps?q=Zozi+Tattoo+1191+Budapest+Katica+utca+1&z=16&output=embed"
+              title={t('contact.mapTitle')}
+              src={`https://www.google.com/maps?q=Zozi+Tattoo+1191+Budapest+Katica+utca+1&z=16&hl=${t('contact.map') === 'Map' ? 'en' : 'hu'}&output=embed`}
               className={`block h-[340px] w-full grayscale contrast-[1.05] transition-opacity duration-700 md:h-[440px] ${mapLoaded ? 'opacity-100' : 'opacity-0'}`}
               loading="lazy"
               onLoad={() => setMapLoaded(true)}

@@ -8,7 +8,8 @@ import {
   type ReactNode,
 } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { categoryLabels, type Category, type SiteImage } from '../data/images';
+import { useTranslation } from 'react-i18next';
+import type { Category, SiteImage } from '../data/images';
 import { useImages } from '../store/ImagesContext';
 import { lockScroll } from '../lib/scroll';
 import SectionHeading from './SectionHeading';
@@ -17,26 +18,31 @@ import { site } from '../data/site';
 
 type Filter = 'osszes' | Category;
 
-const filters: { value: Filter; label: string }[] = [
-  { value: 'osszes', label: 'Összes munka' },
-  { value: 'fekete-feher', label: categoryLabels['fekete-feher'] },
-  { value: 'szines', label: categoryLabels.szines },
+const filters: { value: Filter; labelKey: string }[] = [
+  { value: 'osszes', labelKey: 'gallery.all' },
+  { value: 'fekete-feher', labelKey: 'gallery.blackWhite' },
+  { value: 'szines', labelKey: 'gallery.colour' },
 ];
+
+function categoryKey(category: Category): string {
+  return category === 'szines' ? 'gallery.colour' : 'gallery.blackWhite';
+}
 
 // Aszimmetrikus magazin ritmus (Monolith + Sonder referencia): a képek
 // eltérő szélességben és képarányban követik egymást, teljes szélességű
 // közjáték képekkel és tipográfiai szavakkal, hogy ne legyen rács érzet.
-const interludeWords = ['Realizmus', 'Portré', 'Fekete-fehér', 'Egyedi minta'];
+const interludeKeys = ['gallery.interlude1', 'gallery.interlude2', 'gallery.interlude3', 'gallery.interlude4'];
 
 function Caption({ img, index }: { img: SiteImage; index: number }) {
+  const { t } = useTranslation();
   return (
     <span className="mt-2.5 block text-[11px] font-semibold tracking-[0.18em] uppercase">
       <span className="block whitespace-nowrap text-neutral-400">
         No. {String(index + 1).padStart(2, '0')}
-        {img.featured && <span className="ml-2 text-white">· Kiemelt</span>}
+        {img.featured && <span className="ml-2 text-white">· {t('gallery.featured')}</span>}
       </span>
       <span className="mt-0.5 block whitespace-nowrap text-neutral-600">
-        {categoryLabels[img.category]}
+        {t(categoryKey(img.category))}
       </span>
     </span>
   );
@@ -57,13 +63,14 @@ function GalleryItem({
   className?: string;
   aspect?: string;
 }) {
+  const { t } = useTranslation();
   return (
     <button
       type="button"
       data-reveal
       onClick={onOpen}
       className={`group block text-left focus:outline-none focus:ring-2 focus:ring-white ${className}`}
-      aria-label={`Kép nagyítása: ${img.alt}`}
+      aria-label={t('gallery.enlarge', { alt: img.alt })}
     >
       <SkeletonImage
         src={img.src}
@@ -100,6 +107,8 @@ function GalleryFlow({
   items: Indexed[];
   onOpen: (index: number) => void;
 }) {
+  const { t } = useTranslation();
+  const interludeWords = interludeKeys.map((key) => t(key));
   const groups: ReactNode[] = [];
   let i = 0;
   let step = 0;
@@ -200,6 +209,7 @@ function ZoomStage({
   onStep: (dir: -1 | 1) => void;
   children: ReactNode;
 }) {
+  const { t } = useTranslation();
   const stageRef = useRef<HTMLDivElement>(null);
   const [transform, setTransformState] = useState<Transform>(IDENTITY);
   const [animating, setAnimating] = useState(false);
@@ -440,7 +450,7 @@ function ZoomStage({
       />
       {!zoomed && (
         <span className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 text-[11px] font-semibold tracking-[0.14em] whitespace-nowrap text-neutral-500 uppercase">
-          Két ujjal vagy dupla koppintással nagyíthatsz
+          {t('gallery.zoomHint')}
         </span>
       )}
       {children}
@@ -449,6 +459,7 @@ function ZoomStage({
 }
 
 export default function Gallery() {
+  const { t } = useTranslation();
   const { gallery, imagesLoading } = useImages();
   const [filter, setFilter] = useState<Filter>('osszes');
   const [lightbox, setLightbox] = useState<number | null>(null);
@@ -490,7 +501,7 @@ export default function Gallery() {
   return (
     <section id="galeria" className="scroll-mt-16">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-24">
-        <SectionHeading index="02" eyebrow="Munkák" title="GALÉRIA" />
+        <SectionHeading index="02" eyebrow={t('gallery.eyebrow')} title={t('gallery.title')} />
 
         {/* Szűrők vízszintesen görgethető sávban (RUI referencia), éles formákkal */}
         <div
@@ -508,7 +519,7 @@ export default function Gallery() {
                   : 'border-white/25 text-neutral-300 hover:border-white hover:text-white'
               }`}
             >
-              {f.label}
+              {t(f.labelKey)}
               {imagesLoading ? (
                 <SkeletonBlock className="ml-2 inline-block h-3 w-5 align-middle" />
               ) : (
@@ -526,7 +537,7 @@ export default function Gallery() {
           <SkeletonBlock className="mb-7 h-4 w-72 max-w-full" />
         ) : (
           <p data-reveal className="mb-7 text-sm text-neutral-500">
-            {visible.length} munka a falon. Koppints egy képre a nagyításhoz.
+            {t('gallery.count', { count: visible.length })}
           </p>
         )}
 
@@ -534,7 +545,7 @@ export default function Gallery() {
           <GallerySkeleton />
         ) : visible.length === 0 ? (
           <p className="py-16 text-center text-neutral-500">
-            Ebben a kategóriában még nincs kép.
+            {t('gallery.empty')}
           </p>
         ) : (
           <>
@@ -545,7 +556,7 @@ export default function Gallery() {
                 data-reveal
                 onClick={() => setLightbox(0)}
                 className="group block w-full text-left focus:outline-none focus:ring-2 focus:ring-white"
-                aria-label={`Kép nagyítása: ${feature.alt}`}
+                aria-label={t('gallery.enlarge', { alt: feature.alt })}
               >
                 <SkeletonImage
                   src={feature.src}
@@ -565,7 +576,7 @@ export default function Gallery() {
         )}
 
         <p data-reveal className="mt-10 border-t border-white/15 pt-4 text-sm text-neutral-500">
-          További munkák az Instagramon:{' '}
+          {t('gallery.moreOnInstagram')}{' '}
           <a
             href={site.instagramHref}
             target="_blank"
@@ -593,13 +604,13 @@ export default function Gallery() {
                 / {String(visible.length).padStart(2, '0')}
               </span>
               <span className="ml-4 align-middle text-[11px] font-sans font-semibold tracking-[0.24em] text-neutral-400 uppercase">
-                {categoryLabels[current.category]}
+                {t(categoryKey(current.category))}
               </span>
             </span>
             <button
               type="button"
               onClick={close}
-              aria-label="Bezárás"
+              aria-label={t('gallery.close')}
               className="cta-shadow-dark flex h-11 w-11 items-center justify-center border border-white/30 text-white transition hover:bg-white hover:text-black"
             >
               <X size={20} />
@@ -618,7 +629,7 @@ export default function Gallery() {
                   type="button"
                   onClick={() => step(-1)}
                   onPointerDown={(e) => e.stopPropagation()}
-                  aria-label="Előző kép"
+                  aria-label={t('gallery.previous')}
                   className="absolute top-1/2 left-0 z-10 flex h-28 w-16 -translate-y-1/2 items-center justify-start pl-3 text-white"
                 >
                   <ChevronLeft
@@ -631,7 +642,7 @@ export default function Gallery() {
                   type="button"
                   onClick={() => step(1)}
                   onPointerDown={(e) => e.stopPropagation()}
-                  aria-label="Következő kép"
+                  aria-label={t('gallery.next')}
                   className="absolute top-1/2 right-0 z-10 flex h-28 w-16 -translate-y-1/2 items-center justify-end pr-3 text-white"
                 >
                   <ChevronRight

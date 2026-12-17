@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { site } from '../data/site';
 import { useImages } from '../store/ImagesContext';
 import { SkeletonBlock } from './Skeleton';
 
 export default function Hero() {
+  const { t } = useTranslation();
   const { featured, gallery, imagesLoading } = useImages();
   const slides = featured.length > 0 ? featured : gallery.slice(0, 1);
   const [active, setActive] = useState(0);
@@ -105,20 +107,20 @@ export default function Hero() {
           </h1>
           <p className="mt-1.5 text-[11px] font-medium tracking-[0.08em] text-neutral-300 uppercase">
             <strong className="text-white">{site.name}</strong> · {site.district} · ★{' '}
-            {site.rating} · {site.reviewCount} vélemény
+            {t('rating')} · {t('hero.reviews', { count: site.reviewCount })}
           </p>
 
           {slides.length > 1 && (
             <div
               className="mt-2 flex items-center justify-center gap-1"
-              aria-label="Kiemelt képek"
+              aria-label={t('hero.featuredImages')}
             >
               {slides.map((img, i) => (
                 <button
                   key={img.id}
                   type="button"
                   onClick={() => setActive(i)}
-                  aria-label={`Kiemelt kép ${i + 1}`}
+                  aria-label={t('hero.featuredImage', { number: i + 1 })}
                   aria-current={i === active}
                   className="group flex h-6 items-center justify-center px-1"
                 >

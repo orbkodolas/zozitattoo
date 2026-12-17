@@ -1,23 +1,31 @@
+import { useTranslation } from 'react-i18next';
 import { site } from '../data/site';
 import { useImages } from '../store/ImagesContext';
 import SectionHeading from './SectionHeading';
 import { SkeletonBlock, SkeletonImage } from './Skeleton';
 
-const stats = [
-  { value: `${site.experienceYears}+ év`, label: 'Tetoválói tapasztalat' },
-  { value: site.rating, label: `Google értékelés, ${site.reviewCount} vélemény` },
-  { value: 'Hétköznap', label: 'Nyitvatartás, hétvégén zárva' },
-];
 
 export default function About() {
+  const { t } = useTranslation();
   const { aboutImage, imagesLoading } = useImages();
+  const stats = [
+    {
+      value: t('about.statExperienceValue', { years: site.experienceYears }),
+      label: t('about.statExperienceLabel'),
+    },
+    {
+      value: t('rating'),
+      label: t('about.statRatingLabel', { count: site.reviewCount }),
+    },
+    { value: t('about.statHoursValue'), label: t('about.statHoursLabel') },
+  ];
 
   return (
     <section
       id="bemutatkozas"
       className="relative mx-auto max-w-7xl scroll-mt-16 overflow-hidden px-4 pt-2 pb-10 sm:px-6 md:pt-5 md:pb-16"
     >
-      <SectionHeading index="01" eyebrow="Bemutatkozás" title="MISINSZKI ZOLTÁN" />
+      <SectionHeading index="01" eyebrow={t('about.eyebrow')} title="MISINSZKI ZOLTÁN" />
 
       <div className="relative grid items-start gap-6 md:grid-cols-12 md:gap-8">
         {/* Körvonalas óriás szó a kép mögött (Vitalina referencia) */}
@@ -26,7 +34,7 @@ export default function About() {
           data-parallax="60"
           className="text-outline-faint pointer-events-none absolute -top-6 left-0 z-0 font-display text-[clamp(90px,26vw,240px)] leading-none tracking-[0.02em] whitespace-nowrap select-none"
         >
-          REALIZMUS
+          {t('about.giant')}
         </span>
 
         {(imagesLoading || aboutImage) && (
@@ -53,23 +61,23 @@ export default function About() {
             data-reveal
             className="text-[22px] leading-snug font-medium text-white md:text-[28px]"
           >
-            Több mint {site.experienceYears} éve tetoválok. Munkáim gerincét a{' '}
+            {t('about.leadBefore', { years: site.experienceYears })}
             <span className="underline decoration-white/40 decoration-2 underline-offset-4">
-              realisztikus tetoválások
-            </span>{' '}
-            adják, főleg fekete-fehérben, de színes munkákat is készítek.
+              {t('about.leadHighlight')}
+            </span>
+            {t('about.leadAfter')}
           </p>
 
           <div data-reveal className="mt-6 space-y-4 text-[17px] leading-relaxed text-neutral-400">
             <p>
-              <strong className="text-white">{site.name}</strong> vagyok, a{' '}
-              <strong className="text-white">{site.business}</strong> tetoválója Budapest{' '}
-              {site.district} városrészében. Minden minta egyedi egyeztetés alapján készül.
+              {t('about.intro1Before')}
+              <strong className="text-white">{site.name}</strong>
+              {t('about.intro1Middle')}
+              <strong className="text-white">{site.business}</strong>
+              {t('about.intro1After')}
             </p>
             <p>
-              Ha van ötleted, küldj referencia képet emailben, vagy hívj fel, és megbeszéljük a
-              méretet, a helyet és az időpontot. Időpontot telefonon, emailben vagy üzenetben
-              kérhetsz tőlem, nyitvatartási időben.
+              {t('about.intro2')}
             </p>
           </div>
 

@@ -1,13 +1,17 @@
-const words = [
-  'Realisztikus tetoválás',
-  'Fekete-fehér',
-  'Színes munkák',
-  '17+ év tapasztalat',
-  'Budapest, Kispest',
+import { useTranslation } from 'react-i18next';
+
+const wordKeys = [
+  'marquee.realistic',
+  'marquee.blackWhite',
+  'marquee.colour',
+  'marquee.experience',
+  'marquee.place',
 ];
 
 /** Futó tipográfiai sáv a szakaszok között (MYSTA / Vitalina referencia). */
 export default function Marquee() {
+  const { t } = useTranslation();
+  const words = wordKeys.map((key) => t(key));
   const row = [...words, ...words];
   return (
     <div

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ImagesProvider } from './store/ImagesContext';
 import { initReveals, initSmoothScroll } from './lib/scroll';
 import Header from './components/Header';
@@ -25,6 +26,7 @@ function useHashRoute(): string {
 }
 
 function Site() {
+  const { t } = useTranslation();
   useEffect(() => {
     const stopScroll = initSmoothScroll();
     const stopReveals = initReveals();
@@ -44,7 +46,7 @@ function Site() {
         }}
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-white focus:px-5 focus:py-3 focus:font-bold focus:text-black"
       >
-        Ugrás a tartalomra
+        {t('skip')}
       </a>
       <Header />
       <main id="tartalom" tabIndex={-1} className="outline-none">
